@@ -99,13 +99,28 @@ async function draw(deviceId) {
     }
 
     const available = await client.query(
-      `SELECT id, name
-       FROM feiticeiras_prize_inventory
-       WHERE remaining > 0
-       ORDER BY random()
-       LIMIT 1
-       FOR UPDATE`
-    );
+  `WITH totals AS MATERIALIZED (
+     SELECT SUM(remaining)::double precision AS total
+     FROM feiticeiras_prize_inventory
+     WHERE remaining > 0
+   ),
+   target AS MATERIALIZED (
+     SELECT random() * total AS value
+     FROM totals
+   ),
+   weighted AS (
+     SELECT id, name,
+            SUM(remaining) OVER (ORDER BY id) AS cumulative
+     FROM feiticeiras_prize_inventory
+     WHERE remaining > 0
+   )
+   SELECT weighted.id, weighted.name
+   FROM weighted
+   CROSS JOIN target
+   WHERE weighted.cumulative > target.value
+   ORDER BY weighted.cumulative
+   LIMIT 1`
+);
 
     let prizeName = null;
     if (available.rowCount) {
