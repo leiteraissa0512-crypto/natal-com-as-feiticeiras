@@ -28,8 +28,14 @@ const prizes = [
   ["Vale 2 horas no QG", 5],
   ["Vale 3 horas no QG", 5],
   ["Interativo da sua tropa junto com a Elara na foto de perfil", 1],
-  ["Seja frente das Feiticeiras por 24 horas", 1]
+  ["Seja frente das Feiticeiras por 24 horas", 1],
+  ["Vale 1 pôster para sua tropa", 3],
+  ["Vale 1 capa personalizada para sua tropa", 5],
+  ["Vale divulgação exclusiva para sua tropa", 3],
+  ["Vale participação VIP em um evento exclusivo das Feiticeiras", 3],
+  ["Vale organização de um evento especial para sua tropa, com apoio das Feiticeiras", 3]
 ];
+
 
 async function initializeDatabase() {
   await pool.query(`
@@ -59,8 +65,8 @@ async function initializeDatabase() {
   const total = await pool.query(
     "SELECT COALESCE(SUM(total),0)::int AS total FROM feiticeiras_prize_inventory"
   );
-  if (total.rows[0].total !== 31) {
-    throw new Error("O inventário no banco não totaliza 31 prêmios. Não foi alterado automaticamente.");
+  if (total.rows[0].total !== 48) {
+    throw new Error("O inventário no banco não totaliza 48 prêmios. Não foi alterado automaticamente.");
   }
 }
 
